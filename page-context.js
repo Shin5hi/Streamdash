@@ -26,10 +26,22 @@
   }
 
   function isLiveWatchContext(href, doc) {
-    return Boolean(
-      parseYouTubeVideoUrl(href) &&
-      doc?.querySelector(liveMarkerSelector)
-    );
+    if (!parseYouTubeVideoUrl(href) || !doc?.querySelectorAll) return false;
+
+    return [...doc.querySelectorAll(liveMarkerSelector)].some((marker) => {
+      if (marker.hidden || marker.getAttribute('aria-hidden') === 'true') {
+        return false;
+      }
+
+      const style = globalThis.getComputedStyle(marker);
+      return (
+        marker.getClientRects().length > 0 &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        style.visibility !== 'collapse' &&
+        style.opacity !== '0'
+      );
+    });
   }
 
   function getVideoId(href) {

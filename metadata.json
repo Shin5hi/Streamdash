@@ -1,6 +1,0 @@
-{
-  "name": "StreamDash",
-  "description": "Live streaming dashboard for YouTube with real-time metrics, live chat, bot automation, and stream analytics.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

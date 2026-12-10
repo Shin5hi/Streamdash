@@ -1,28 +1,35 @@
-# StreamDash
+# Streamdash
 
-A modern, responsive live streaming dashboard application for YouTube written in React, TypeScript, and Tailwind CSS.
+Streamdash is a Manifest V3 browser extension for YouTube Live. The extension is the project and the product; there is no separate Streamdash web app.
 
-## 🚀 Features
+## Load locally
 
-- **YouTube Live Dashboard**: Real-time monitor for concurrent viewers, likes, comments per minute, bitrate health, stream duration, and quick controls.
-- **Real-Time Stream Alerts**: Live event notifications feed and spotlight banner for new subscribers, Super Chats, channel memberships, and milestones.
-- **Live Chat with Bot Integration**:
-  - Real-time chat feed with badge identification (Moderators, Members, Streamer).
-  - Super Chats and Super Stickers highlighting.
-  - Automated bot responses (e.g., `!bienvenida`, `!discord`, `!comandos`).
-- **Bot Automation & Moderation**:
-  - Master on/off toggle, anti-spam, link blocker, all-caps limiter, and repeat message filters.
-  - Custom command editor with triggers, categories, cooldowns, and usage metrics.
-- **Live Stream Analytics**:
-  - Retention and concurrent audience sparkline charts, peak audience, chat velocity, and monetization summary.
-- **Broadcast History**:
-  - Saved past streams with duration, view counts, peak metrics, replay modal, and deletion management.
-- **Streamer Account & Studio Settings**:
-  - Multi-channel management (primary and secondary YouTube channels), encoder settings, moderator management, and alert preferences.
+1. Open `chrome://extensions` in Chrome or Chromium.
+2. Enable **Developer mode** and select **Load unpacked**.
+3. Select the repository root (the directory containing `manifest.json`).
+4. Open a YouTube live video. After changing extension files, reload Streamdash on the extensions page and refresh the video tab.
 
-## 📦 Scripts
+The same extension works on Linux Chromium and has no native or OS-specific dependencies.
 
-- `npm run dev`: Starts the Vite development server on port 3000
-- `npm run build`: Type-checks with `tsc` and bundles for production with `vite build`
-- `npm run lint`: Type-checks with `tsc --noEmit`
-- `npm run preview`: Previews the production build
+## What works
+
+- Runs on HTTPS YouTube `/watch` and `/live/` video routes, and displays the panel only when the player exposes a recognized live marker.
+- Shows the video title and channel name when they are present in the page DOM.
+- Reads up to 40 chat renderers exposed in the same page document; filters those visible messages to paid messages and memberships.
+- Copies the current video URL on request.
+
+The panel is read-only. YouTube's native chat remains responsible for sending messages and moderation. The extension does not make network requests or store page content.
+
+## Permissions and limits
+
+The manifest declares no browser API permissions or `host_permissions`. Its content-script match patterns are restricted to `https://www.youtube.com/watch*` and `https://www.youtube.com/live/*`; Chrome applies its normal site-access controls for those routes.
+
+Live detection and metadata rely on YouTube's page DOM, which may change. If chat is hosted in a separate or isolated frame, its messages are not available to the extension; only renderers currently exposed in the main page are shown. There is no OAuth, YouTube Data API integration, chat posting, moderation, bot automation, broadcast control, or live analytics.
+
+## Checks
+
+The extension has no compile or bundling step. Node.js is needed only for the dependency-free tests:
+
+```sh
+npm test
+```

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Streamdash para YouTube Live",
+  "version": "0.1.0",
+  "description": "Panel acoplable de solo lectura para directos de YouTube.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/watch*",
+        "https://www.youtube.com/live/*"
+      ],
+      "js": [
+        "page-context.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -59,6 +59,22 @@ test('merges observed messages by ID and retains only the newest bounded entries
   assert.equal(chatState.maximumMessages, 100);
 });
 
+test('preserves DOM observation order when a scan repeats evicted messages', () => {
+  const observed = Array.from({ length: 101 }, (_, index) => ({
+    id: String(index + 1),
+    author: `Author ${index + 1}`,
+    text: `Message ${index + 1}`,
+    amount: '',
+    kind: 'message',
+  }));
+  const buffer = chatState.createMessageBuffer();
+
+  buffer.capture(observed);
+  const recent = Array.from(buffer.capture(observed), (message) => message.id);
+
+  assert.deepEqual(recent, observed.slice(1).map((message) => message.id));
+});
+
 test('pause freezes the captured list and resume accepts newly observed messages', () => {
   const buffer = chatState.createMessageBuffer(3);
   buffer.capture([messages[0]]);

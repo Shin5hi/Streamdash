@@ -283,7 +283,7 @@
     const messages = messageBuffer.snapshot();
     const paused = messageBuffer.isPaused();
     const visibleMessages = chatState.filterMessages(messages, activeFilter, searchQuery);
-    const signature = JSON.stringify([activeFilter, searchQuery, paused, visibleMessages]);
+    const signature = JSON.stringify([activeFilter, searchQuery, paused, messages]);
     const pauseButton = shadow.querySelector('[data-action="pause"]');
     pauseButton.textContent = paused ? 'Reanudar lectura' : 'Pausar lectura';
     pauseButton.setAttribute('aria-pressed', String(paused));

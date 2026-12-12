@@ -11,6 +11,7 @@
   function mergeRecentMessages(existing, incoming, limit = maximumMessages) {
     const byId = new Map(existing.map((message) => [message.id, message]));
     for (const message of incoming) {
+      byId.delete(message.id);
       byId.set(message.id, message);
     }
 

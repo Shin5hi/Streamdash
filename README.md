@@ -15,16 +15,17 @@ The same extension works on Linux Chromium and has no native or OS-specific depe
 
 - Runs on HTTPS YouTube `/watch` and `/live/` video routes, and displays the panel only when the player exposes a recognized live marker.
 - Shows the video title and channel name when they are present in the page DOM.
-- Reads up to 40 chat renderers exposed in the same page document; filters those visible messages to paid messages and memberships.
+- Keeps up to 100 recently observed chat renderers in a temporary in-memory buffer; search and separate all, paid, and membership filters work on that buffer.
+- Pauses chat capture while you read; resuming continues from messages currently exposed by YouTube.
 - Copies the current video URL on request.
 
-The panel is read-only. YouTube's native chat remains responsible for sending messages and moderation. The extension does not make network requests or store page content.
+The panel is read-only. YouTube's native chat remains responsible for sending messages and moderation. The extension does not make network requests, persist chat content, or use extra permissions.
 
 ## Permissions and limits
 
 The manifest declares no browser API permissions or `host_permissions`. Its content-script match patterns are restricted to `https://www.youtube.com/watch*` and `https://www.youtube.com/live/*`; Chrome applies its normal site-access controls for those routes.
 
-Live detection and metadata rely on YouTube's page DOM, which may change. If chat is hosted in a separate or isolated frame, its messages are not available to the extension; only renderers currently exposed in the main page are shown. There is no OAuth, YouTube Data API integration, chat posting, moderation, bot automation, broadcast control, or live analytics.
+Live detection and metadata rely on YouTube's page DOM, which may change. If chat is hosted in a separate or isolated frame, its messages are not available to the extension; the buffer includes only messages exposed in the main page while capture is active. Search and filters cannot recover messages that YouTube no longer exposes. There is no OAuth, YouTube Data API integration, chat posting, moderation, bot automation, broadcast control, or live analytics.
 
 ## Checks
 

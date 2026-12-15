@@ -2,3 +2,21 @@ node_modules/
 coverage/
 .DS_Store
 *.log
+
+# Local-only 5IVE project and archive; not part of Streamdash.
+/store/
+/streamdash_code_oficial.zip
+
+# Leftovers from the former root-level Flutter checkout. The maintained app is
+# in apps/flutter/.
+/.dart_tool/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+/android/
+/assets/
+/build/
+/ios/
+/lib/
+/pubspec.lock
+/test/
+/web/

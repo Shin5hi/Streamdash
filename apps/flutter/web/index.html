@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base href="$FLUTTER_BASE_HREF" />
+
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="Streamdash — dashboard de streaming y overlay OBS en 9:16 para YouTube Shorts Live."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+
+    <title>Streamdash</title>
+    <link rel="manifest" href="manifest.json" />
+
+    <style>
+      /* Fondo transparente para que el overlay funcione como Browser Source
+         en OBS Studio. El dashboard pinta su propio fondo opaco. */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent !important;
+        overflow: hidden;
+      }
+
+      flt-glass-pane {
+        display: none;
+      }
+
+      .loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #7a7a7a;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        background: transparent;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loading" id="loading">Cargando Streamdash…</div>
+
+    <script src="flutter_bootstrap.js" async></script>
+
+    <script>
+      window.addEventListener("flutter-first-frame", function () {
+        var el = document.getElementById("loading");
+        if (el) el.remove();
+      });
+    </script>
+  </body>
+</html>

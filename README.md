@@ -1,8 +1,26 @@
 # Streamdash
 
-Streamdash is a Manifest V3 browser extension for YouTube Live. The extension is the project and the product; there is no separate Streamdash web app.
+Streamdash combines a YouTube Live browser extension and a Flutter streaming
+dashboard in one repository.
 
-## Load locally
+## Repository layout
+
+- The repository root contains the Manifest V3 browser extension. Load the
+  repository root as an unpacked extension in Chrome or Chromium.
+- `apps/flutter/` contains the Flutter dashboard and OBS overlay. See
+  [`apps/flutter/README.md`](apps/flutter/README.md) for setup and usage.
+
+## Run tests
+
+```sh
+npm test
+cd apps/flutter
+flutter test
+```
+
+## Browser extension
+
+### Load locally
 
 1. Open `chrome://extensions` in Chrome or Chromium.
 2. Enable **Developer mode** and select **Load unpacked**.
@@ -11,7 +29,7 @@ Streamdash is a Manifest V3 browser extension for YouTube Live. The extension is
 
 The same extension works on Linux Chromium and has no native or OS-specific dependencies.
 
-## What works
+### What works
 
 - Runs on HTTPS YouTube `/watch` and `/live/` video routes, and displays the panel only when the player exposes a recognized live marker.
 - Shows the video title and channel name when they are present in the page DOM.
@@ -21,13 +39,13 @@ The same extension works on Linux Chromium and has no native or OS-specific depe
 
 The panel is read-only. YouTube's native chat remains responsible for sending messages and moderation. The extension does not make network requests, persist chat content, or use extra permissions.
 
-## Permissions and limits
+### Permissions and limits
 
 The manifest declares no browser API permissions or `host_permissions`. Its content-script match patterns are restricted to `https://www.youtube.com/watch*` and `https://www.youtube.com/live/*`; Chrome applies its normal site-access controls for those routes.
 
 Live detection and metadata rely on YouTube's page DOM, which may change. If chat is hosted in a separate or isolated frame, its messages are not available to the extension; the buffer includes only messages exposed in the main page while capture is active. Search and filters cannot recover messages that YouTube no longer exposes. There is no OAuth, YouTube Data API integration, chat posting, moderation, bot automation, broadcast control, or live analytics.
 
-## Checks
+### Checks
 
 The extension has no compile or bundling step. Node.js is needed only for the dependency-free tests:
 

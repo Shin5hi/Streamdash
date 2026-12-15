@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient x1="0%" y1="0%" x2="100%" y2="100%" id="redGradient">
+      <stop stop-color="#FF1A1A" offset="0%"/>
+      <stop stop-color="#CC0000" offset="100%"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="96" ry="96" fill="url(#redGradient)"/>
+  <polygon fill="#FFFFFF" points="192,152 192,360 368,256"/>
+  <rect x="192" y="380" width="176" height="24" rx="12" fill="rgba(255,255,255,0.5)"/>
+</svg>

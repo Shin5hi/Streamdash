@@ -1,0 +1,34 @@
+name: streamdash
+description: >-
+  Dashboard de streaming y overlay OBS en formato vertical 9:16,
+  optimizado para YouTube Shorts Live.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web: ^1.1.1
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  # Cliente HTTP para consultar la YouTube Data API v3 (métricas reales).
+  http: ^1.1.0
+  # OAuth 2.0 con Google (scope youtube.readonly) para enriquecer lecturas.
+  google_sign_in: ^7.0.0
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/img_app_logo.svg
+    - assets/images/no-image.jpg
+    - assets/images/sad_face.svg

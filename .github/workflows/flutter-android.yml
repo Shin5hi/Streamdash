@@ -1,0 +1,86 @@
+name: Flutter Android
+
+# Se ejecuta solo cuando cambia la app Flutter, y también a mano desde la pestaña Actions.
+on:
+  push:
+    paths: ['apps/flutter/**', '.github/workflows/flutter-android.yml']
+  pull_request:
+    paths: ['apps/flutter/**']
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: 'Crear el paquete firmado (.aab) para Google Play'
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    name: Analizar y probar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      # Compila una versión de prueba: si algo del Android está mal, falla aquí.
+      - run: flutter build apk --debug
+
+  release:
+    name: Paquete firmado (.aab)
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.build_release
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Preparar la clave de firma (guardada en Secrets, nunca en el código)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
+      - run: flutter pub get
+      - run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streamdash-release-aab
+          path: apps/flutter/build/app/outputs/bundle/release/app-release.aab
+
+  extension:
+    name: Probar extensión de Chrome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm test

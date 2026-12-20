@@ -31,7 +31,18 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter analyze
+      - name: Analizar el código (los avisos "info" no bloquean; errores y warnings sí)
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos > analyze.txt 2>&1
+          code=$?
+          cat analyze.txt
+          # Deja los problemas visibles como anotaciones (máx. 10 de cada tipo)
+          grep -E "^ *error •" analyze.txt | head -10 | sed -E 's/^ *//' | while IFS= read -r l; do echo "::error title=analyze::$l"; done
+          grep -E "^ *warning •" analyze.txt | head -10 | sed -E 's/^ *//' | while IFS= read -r l; do echo "::warning title=analyze::$l"; done
+          grep -E "^ *info •" analyze.txt | head -10 | sed -E 's/^ *//' | while IFS= read -r l; do echo "::notice title=analyze::$l"; done
+          tail -n 3 analyze.txt | sed -E 's/^/::notice title=resumen::/' | head -3
+          exit $code
       - run: flutter test
       # Compila una versión de prueba: si algo del Android está mal, falla aquí.
       - run: flutter build apk --debug

@@ -1,4 +1,4 @@
-package com.example.streamdash
+package com.shin5hi.streamdash
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterFragmentActivity

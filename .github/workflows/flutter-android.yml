@@ -45,7 +45,16 @@ jobs:
           exit $code
       - run: flutter test
       # Compila una versión de prueba: si algo del Android está mal, falla aquí.
-      - run: flutter build apk --debug
+      - name: Compilar versión de prueba (si falla, muestra el motivo)
+        run: |
+          set +e
+          flutter build apk --debug > build.txt 2>&1
+          code=$?
+          tail -n 80 build.txt
+          if [ $code -ne 0 ]; then
+            { grep -E "^e: |error:|Error:" build.txt | head -5; awk '/What went wrong/{f=1;c=0} f&&c<8{print;c++}' build.txt; } | sed -E 's/\r//' | head -10 | while IFS= read -r l; do echo "::error title=build::$l"; done
+          fi
+          exit $code
 
   release:
     name: Paquete firmado (.aab)

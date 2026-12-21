@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:streamdash/core/constants/app_constants.dart';
 import 'package:streamdash/features/dashboard_streamer/domain/entities/stream_session.dart';
 import 'package:streamdash/features/dashboard_streamer/presentation/controllers/streamer_dashboard_controller.dart';
+import 'package:streamdash/features/live_chat/presentation/controllers/live_chat_controller.dart';
+import 'package:streamdash/features/live_chat/presentation/live_chat_panel.dart';
 
 /// Panel de control del streamer — la primera de las dos únicas vistas.
 ///
@@ -23,15 +25,14 @@ class _DashboardStreamerPageState extends State<DashboardStreamerPage> {
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _categoryController = TextEditingController();
-  final TextEditingController _chatController = TextEditingController();
-
-  final List<_ChatMessage> _chat = _seedChat();
+  late final LiveChatController _liveChat;
   bool _botActive = true;
 
   @override
   void initState() {
     super.initState();
     _controller = StreamerDashboardController()..addListener(_onChanged);
+    _liveChat = LiveChatController();
     _titleController.text = _controller.session.title;
     _categoryController.text = _controller.session.category;
   }
@@ -46,7 +47,7 @@ class _DashboardStreamerPageState extends State<DashboardStreamerPage> {
     _controller.dispose();
     _titleController.dispose();
     _categoryController.dispose();
-    _chatController.dispose();
+    _liveChat.dispose();
     super.dispose();
   }
 
@@ -92,13 +93,6 @@ class _DashboardStreamerPageState extends State<DashboardStreamerPage> {
     _showSnack(_botActive ? 'Bot activado' : 'Bot desactivado');
   }
 
-  void _sendChat() {
-    final text = _chatController.text.trim();
-    if (text.isEmpty) return;
-    setState(() => _chat.add(_ChatMessage('Tú', text)));
-    _chatController.clear();
-  }
-
   void _showSnack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -139,11 +133,7 @@ class _DashboardStreamerPageState extends State<DashboardStreamerPage> {
                       onToggleBot: _toggleBot,
                     ),
                     const SizedBox(height: 12),
-                    _ChatFeed(
-                      messages: _chat,
-                      controller: _chatController,
-                      onSend: _sendChat,
-                    ),
+                    LiveChatPanel(controller: _liveChat),
                   ],
                 ),
               ),
@@ -155,20 +145,6 @@ class _DashboardStreamerPageState extends State<DashboardStreamerPage> {
     );
   }
 }
-
-// ── Mensaje de chat (estado local de la vista) ───────────────────────────────
-
-class _ChatMessage {
-  final String user;
-  final String text;
-  const _ChatMessage(this.user, this.text);
-}
-
-List<_ChatMessage> _seedChat() => const [
-      _ChatMessage('Nova', '¡Hola! 👋'),
-      _ChatMessage('Kaito', '¿A qué jugamos hoy?'),
-      _ChatMessage('Luna', 'Shorts en directo 🔥'),
-    ];
 
 // ── Cabecera ─────────────────────────────────────────────────────────────────
 
@@ -722,85 +698,6 @@ class _ActionTile extends StatelessWidget {
 }
 
 // ── Chat ─────────────────────────────────────────────────────────────────────
-
-class _ChatFeed extends StatelessWidget {
-  final List<_ChatMessage> messages;
-  final TextEditingController controller;
-  final VoidCallback onSend;
-  const _ChatFeed({
-    required this.messages,
-    required this.controller,
-    required this.onSend,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppConstants.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppConstants.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Chat en vivo',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppConstants.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 160),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: messages.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 6),
-              itemBuilder: (_, i) {
-                final m = messages[i];
-                return RichText(
-                  text: TextSpan(
-                    style: const TextStyle(color: AppConstants.textPrimary),
-                    children: [
-                      TextSpan(
-                        text: '${m.user}: ',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: m.text),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  onSubmitted: (_) => onSend(),
-                  decoration: const InputDecoration(
-                    hintText: 'Escribe un mensaje…',
-                    isDense: true,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                onPressed: onSend,
-                icon: const Icon(Icons.send_rounded, size: 18),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 // ── Botón principal GO LIVE / FINALIZAR ──────────────────────────────────────
 

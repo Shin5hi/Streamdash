@@ -40,6 +40,9 @@ class GoogleAuthService {
   /// Token de acceso actual, o `null` si no hay sesión/autorización vigente.
   String? get accessToken => _accessToken;
 
+  /// `true` si hay un token de acceso disponible.
+  bool get isSignedIn => _accessToken != null;
+
   /// Inicializa el plugin y se suscribe a los eventos de autenticación.
   ///
   /// Seguidamente intenta una autenticación ligera (sin UI) para reutilizar
@@ -63,20 +66,30 @@ class GoogleAuthService {
 
   /// Abre el flujo de inicio de sesión interactivo (requiere pulsar un botón
   /// en la UI en plataformas donde la autorización necesita interacción).
+  ///
+  /// Pide también el permiso de lectura de YouTube: si Google aún no lo tiene
+  /// concedido, muestra la pantalla de consentimiento.
   Future<bool> signIn() async {
     try {
       if (!_google.supportsAuthenticate()) {
         _log('authenticate() no soportado en esta plataforma', null, null);
         return false;
       }
-      await _google.authenticate();
-      await _refreshToken();
+      _currentUser = await _google.authenticate(
+        scopeHint: const <String>[_youtubeReadonlyScope],
+      );
+      await _refreshToken(interactive: true);
       return _accessToken != null;
     } catch (e, st) {
       _log('signIn falló', e, st);
       return false;
     }
   }
+
+  /// Renueva el token de acceso sin mostrar pantallas. Los tokens de Google
+  /// caducan en torno a una hora, así que quien lea datos durante un directo
+  /// largo debe llamar a esto cuando YouTube responda "no autorizado".
+  Future<void> refreshAccessToken() => _refreshToken();
 
   Future<void> signOut() async {
     _accessToken = null;
@@ -95,16 +108,24 @@ class GoogleAuthService {
   }
 
   /// Solicita (o reutiliza) la autorización para el scope de lectura y guarda
-  /// el token resultante.
-  Future<void> _refreshToken() async {
+  /// el token resultante. Con [interactive] puede mostrar la pantalla de
+  /// consentimiento de Google si todavía no se concedió el permiso.
+  Future<void> _refreshToken({bool interactive = false}) async {
     try {
       final GoogleSignInAccount? user = _currentUser ??
           await _google.attemptLightweightAuthentication();
       if (user == null) return;
       _currentUser = user;
-      final GoogleSignInClientAuthorization? authorization = await user
-          .authorizationClient
-          .authorizationForScopes(const <String>[_youtubeReadonlyScope]);
+      final GoogleSignInAuthorizationClient client = user.authorizationClient;
+      GoogleSignInClientAuthorization? authorization =
+          await client.authorizationForScopes(
+        const <String>[_youtubeReadonlyScope],
+      );
+      if (authorization == null && interactive) {
+        authorization = await client.authorizeScopes(
+          const <String>[_youtubeReadonlyScope],
+        );
+      }
       _accessToken = authorization?.accessToken;
     } catch (e, st) {
       _log('_refreshToken falló', e, st);

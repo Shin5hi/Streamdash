@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import '../../../../core/auth/app_auth.dart';
 import '../../../../core/auth/google_auth_service.dart';
 import '../../../../core/config/app_config.dart';
 import 'stream_data_source.dart';
@@ -34,14 +33,9 @@ class StreamDataSourceFactory {
       // con un token Bearer (scope youtube.readonly). La API key pública basta
       // para un directo público; si el OAuth aún no tiene sesión, el sondeo
       // sigue funcionando con la key. El `init()` es "best effort" (no lanza).
-      String? Function()? tokenProvider;
-      if (AppConfig.googleClientId.isNotEmpty) {
-        final GoogleAuthService auth = GoogleAuthService(
-          clientId: AppConfig.googleClientId,
-        );
-        unawaited(auth.init());
-        tokenProvider = () => auth.accessToken;
-      }
+      final GoogleAuthService? auth = AppAuth.service;
+      final String? Function()? tokenProvider =
+          auth == null ? null : () => auth.accessToken;
       return StreamYouTubeDataSource(
         client: client,
         accessTokenProvider: tokenProvider,

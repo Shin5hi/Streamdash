@@ -36,6 +36,12 @@ const String _messagesJson = '''
 }
 ''';
 
+/// Sin esta cabecera, `http.Response` codifica el texto en Latin-1 y falla con
+/// símbolos como «€».
+const Map<String, String> _utf8 = <String, String>{
+  'content-type': 'application/json; charset=utf-8',
+};
+
 YouTubeLiveChatClient _clientWith(http.Response Function(http.Request) reply) {
   return YouTubeLiveChatClient(
     client: MockClient((http.Request r) async => reply(r)),
@@ -46,7 +52,7 @@ void main() {
   group('fetchMessages', () {
     test('interpreta mensajes normales y Super Chats, e ignora el resto', () async {
       final YouTubeLiveChatClient client =
-          _clientWith((_) => http.Response(_messagesJson, 200));
+          _clientWith((_) => http.Response(_messagesJson, 200, headers: _utf8));
 
       final LiveChatPage page =
           await client.fetchMessages(liveChatId: 'c1', accessToken: 't');

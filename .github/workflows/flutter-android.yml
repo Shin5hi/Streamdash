@@ -43,7 +43,7 @@ jobs:
           grep -E "^ *info •" analyze.txt | head -10 | sed -E 's/^ *//' | while IFS= read -r l; do echo "::notice title=analyze::$l"; done
           tail -n 3 analyze.txt | sed -E 's/^/::notice title=resumen::/' | head -3
           exit $code
-      - run: flutter test
+      - run: flutter test --reporter github
       # Compila una versión de prueba: si algo del Android está mal, falla aquí.
       - name: Compilar versión de prueba (si falla, muestra el motivo)
         run: |

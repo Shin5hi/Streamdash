@@ -12,6 +12,7 @@ class YouTubeLiveSnapshot {
     required this.concurrentViewers,
     required this.likeCount,
     this.startedAt,
+    this.endedAt,
   });
 
   final String videoId;
@@ -31,8 +32,12 @@ class YouTubeLiveSnapshot {
   /// Instante real de comienzo (`liveStreamingDetails.actualStartTime`).
   final DateTime? startedAt;
 
-  /// `true` cuando la instantánea apunta a un vídeo con identificador.
-  bool get isLive => videoId.isNotEmpty;
+  /// Instante en que terminó el directo (`liveStreamingDetails.actualEndTime`).
+  /// Si existe, el directo ya acabó.
+  final DateTime? endedAt;
+
+  /// `true` cuando hay un vídeo y su directo todavía no ha terminado.
+  bool get isLive => videoId.isNotEmpty && endedAt == null;
 
   factory YouTubeLiveSnapshot.fromJson(Map<String, dynamic> json) {
     int asInt(dynamic value) =>
@@ -52,6 +57,10 @@ class YouTubeLiveSnapshot {
     final DateTime? started =
         rawStart is String ? DateTime.tryParse(rawStart) : null;
 
+    final Object? rawEnd = live['actualEndTime'];
+    final DateTime? ended =
+        rawEnd is String ? DateTime.tryParse(rawEnd) : null;
+
     return YouTubeLiveSnapshot(
       videoId: (json['id'] ?? '').toString(),
       title: (snippet['title'] ?? 'Directo en vivo').toString(),
@@ -60,6 +69,7 @@ class YouTubeLiveSnapshot {
       concurrentViewers: asInt(live['concurrentViewers']),
       likeCount: asInt(stats['likeCount']),
       startedAt: started,
+      endedAt: ended,
     );
   }
 }

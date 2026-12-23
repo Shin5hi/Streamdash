@@ -43,7 +43,26 @@ jobs:
           grep -E "^ *info •" analyze.txt | head -10 | sed -E 's/^ *//' | while IFS= read -r l; do echo "::notice title=analyze::$l"; done
           tail -n 3 analyze.txt | sed -E 's/^/::notice title=resumen::/' | head -3
           exit $code
-      - run: flutter test
+      - name: Probar la app (si una prueba falla, dice cuál y por qué)
+        run: |
+          set +e
+          flutter test --machine > test.json 2> test.err
+          code=$?
+          python3 - <<'PY'
+          import json
+          names = {}
+          for line in open('test.json'):
+              try:
+                  e = json.loads(line)
+              except Exception:
+                  continue
+              if e.get('type') == 'testStart':
+                  names[e['test']['id']] = e['test']['name']
+              elif e.get('type') == 'error':
+                  msg = ' '.join(e['error'].split())[:380]
+                  print('::error title=prueba::' + names.get(e['testID'], '?') + ' | ' + msg)
+          PY
+          exit $code
       # Compila una versión de prueba: si algo del Android está mal, falla aquí.
       - name: Compilar versión de prueba (si falla, muestra el motivo)
         run: |
